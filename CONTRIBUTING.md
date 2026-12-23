@@ -22,7 +22,7 @@ npm run test:e2e    # browser tests (needs: npx playwright install chromium)
 
 ## Guidelines
 
-- Keep all processing local. The web app runs in the browser and the CLI runs in Node. Do not add a backend, analytics, trackers or network calls.
+- Keep all processing local. The web app runs in the browser and the CLI runs in Node. Do not add a backend, trackers or network calls. The only exception is the optional cookieless GoatCounter loader in `src/lib/analytics.ts`; it stays off unless `VITE_GOATCOUNTER_CODE` is set at build time.
 - Put pure transformation logic in `src/tools/<tool>.ts` and UI in `src/tools/<Tool>Tool.tsx` (or a config in `src/tools/transformConfigs.tsx`).
 - CLI code belongs in `src/cli/` and must not import React or browser-only APIs. Keep the CLI bundle free of runtime dependencies.
 - Add unit tests for new logic in `tests/unit/` and update browser tests in `tests/e2e/` when UI behavior changes.

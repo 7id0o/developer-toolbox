@@ -50,7 +50,7 @@ export function HomePage({ favorites, isFavorite, onToggleFavorite }: HomePagePr
         <h1>Developer Toolbox</h1>
         <p className="hero-desc">
           {TOOLS.length} everyday developer utilities in one fast page. Everything runs locally in your browser.
-          No accounts, no tracking, no uploads.
+          No accounts, no uploads.
         </p>
         <div className="search-wrap">
           <label className="sr-only" htmlFor="tool-search">

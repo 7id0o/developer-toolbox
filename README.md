@@ -1,6 +1,10 @@
 # Developer Toolbox
 
-A fast, private collection of 41 developer tools for the terminal. The `dtb` command runs every tool from arguments, piped stdin or files. It also has a full-screen interactive menu for terminals with mouse and keyboard control. Everything runs locally on your device: no backend, no account, no tracking and no API key.
+[![GitHub stars](https://img.shields.io/github/stars/7id0o/developer-toolbox?style=flat)](https://github.com/7id0o/developer-toolbox/stargazers)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Tools: 41](https://img.shields.io/badge/tools-41-brightgreen.svg)](https://github.com/7id0o/developer-toolbox#tools)
+
+A fast, private collection of 41 developer tools for the terminal. The `dtb` command runs every tool from arguments, piped stdin or files. It also has a full-screen interactive menu for terminals with mouse and keyboard control. Everything runs locally on your device: the CLI makes no network requests, and there is no backend, no account and no API key.
 
 The repository also includes an optional browser app that uses the same tool logic. See [Browser app](#browser-app-optional).
 
@@ -270,11 +274,30 @@ Open the URL printed by Vite (usually `http://localhost:5173`).
 
 - The CLI runs all conversions in the local Node.js process. It makes no network requests.
 - The web app runs all conversions in your browser. Inputs are never sent to a server or a third party.
-- There are no trackers, analytics, ads or cookies.
+- The CLI has no trackers, analytics, ads or cookies.
+- The web app has no ads or cookies. It loads no analytics unless the site owner turns on the optional visit counter (see [Analytics](#analytics-optional)).
 - Web storage: only your theme and your list of favorite tools, kept in `localStorage` under `devtoolbox:theme` and `devtoolbox:favorites`.
 - Generated passwords, random strings, HMAC secret keys and JWT contents are not stored, logged or saved by the app. JWT decoding and HMAC signing happen locally.
 - The JWT Decoder does not verify signatures. Treat decoded claims as untrusted until your own server verifies the token.
 - The web app makes no network requests at runtime. It works offline after the page loads.
+
+## Analytics (optional)
+
+The web app can count visits with [GoatCounter](https://www.goatcounter.com/), a free and cookieless counter. It is off by default. The CLI never sends any data.
+
+To turn it on for the GitHub Pages site:
+
+1. Create a free account at [goatcounter.com](https://www.goatcounter.com/) and add a site. The site code is the first part of your GoatCounter URL, for example `mytoolbox` for `https://mytoolbox.goatcounter.com`.
+2. In the GitHub repository, open **Settings → Secrets and variables → Actions → Variables** and add a variable named `GOATCOUNTER_CODE` with your site code.
+3. Push to `main` or run the **Deploy to GitHub Pages** workflow again. The build passes the code to `src/lib/analytics.ts`, and the page loads `count.js` from GoatCounter.
+
+For a local test, set the variable before `npm run build`:
+
+```bash
+VITE_GOATCOUNTER_CODE=mytoolbox npm run build:web
+```
+
+If the variable is not set, the build adds no analytics script and the page makes no network requests.
 
 ## Tech stack
 
@@ -431,6 +454,10 @@ The same `dist/` folder works on any static host (Netlify, Cloudflare Pages, Ver
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Support
+
+If Developer Toolbox saves you time, star the repository and share it with other developers.
 
 ## License
 
