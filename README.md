@@ -1,25 +1,12 @@
 # Developer Toolbox
 
-A fast, private collection of developer utilities for the browser and the terminal. The web app and the `dtb` command share the same pure tool logic. Everything runs locally on your device: no backend, no account, no tracking and no API key.
+A fast, private collection of 41 developer tools for the terminal. The `dtb` command runs every tool from arguments, piped stdin or files. It also has a full-screen interactive menu for terminals with mouse and keyboard control. Everything runs locally on your device: no backend, no account, no tracking and no API key.
 
-![Developer Toolbox homepage in dark theme](docs/screenshots/home-dark.png)
-
-## What is included
-
-- **41 tools** in 8 categories (Data, Encoding, Web, Text, Time & IDs, Numbers, Security, Design).
-- **Web app**: searchable cards, favorites, dark and light themes, direct links (`#/tool/<id>`), copy, example and reset buttons, clear errors and responsive layout.
-- **`dtb` terminal command**: run any of the 41 tools from arguments, piped stdin or files. It also has a full-screen interactive menu for terminals with mouse and keyboard control, plus the old typed shell as `dtb shell`.
-- **One shared logic layer**: every conversion is a pure TypeScript function in `src/tools/`, used by both the web pages and the CLI.
-
-| JSON Formatter (light) | Homepage (mobile) |
-| --- | --- |
-| ![JSON Formatter in light theme](docs/screenshots/json-formatter-light.png) | ![Homepage on a mobile viewport](docs/screenshots/home-mobile.png) |
-
-Screenshots are captured from the built web app with `scripts/capture-screenshots.mjs`.
+The repository also includes an optional browser app that uses the same tool logic. See [Browser app](#browser-app-optional).
 
 ## Tools
 
-All tools are available in both the web app (`#/tool/<id>`) and the CLI (`dtb <id>`).
+All 41 tools are available in the CLI (`dtb <id>`). They are grouped into 8 categories: Data, Encoding, Web, Text, Time & IDs, Numbers, Security, Design.
 
 ### Data
 
@@ -106,26 +93,20 @@ All tools are available in both the web app (`#/tool/<id>`) and the CLI (`dtb <i
 
 The CLI is a single Node ESM bundle with **zero runtime dependencies**. It needs Node.js 20 or newer.
 
-### Install globally
+### Install
 
 From a clone of this repository:
 
 ```bash
+git clone https://github.com/7id0o/developer-toolbox.git
+cd developer-toolbox
 npm install
 npm run build
 npm install -g .
 dtb --version
 ```
 
-`npm install` runs `prepare`, which builds the CLI. `npm run build` also builds the web app.
-
-From a packed tarball (the same files that would be published to npm):
-
-```bash
-npm pack
-npm install -g ./developer-toolbox-cli-1.1.0.tgz
-dtb --version
-```
+`npm install` runs `prepare`, which builds the CLI. `npm run build` also builds the web app. If you do not want a global install, run `npm run cli -- <args>` from the repository.
 
 The package installs two command names that do the same thing: `dtb` and `developer-toolbox`. To remove it:
 
@@ -133,7 +114,7 @@ The package installs two command names that do the same thing: `dtb` and `develo
 npm uninstall -g developer-toolbox-cli
 ```
 
-The package name is `developer-toolbox-cli`. It has not been published to the npm registry by this project; the commands above install from the local folder or tarball.
+The package is not published to the npm registry. Install it from the local clone only.
 
 ### Quick start
 
@@ -257,14 +238,9 @@ Notes for the terminal:
 - `dtb list --json` prints the tool list as JSON. `dtb list --category encoding` filters by category.
 - Piped input is read exactly as sent, including a trailing newline. Use `printf '%s' 'hello' | dtb hash` if you do not want the newline included.
 
-### Adding a new tool to both surfaces
+## Browser app (optional)
 
-1. Add pure logic in `src/tools/<name>.ts` and unit tests in `tests/unit/`.
-2. Add the UI and register it in `src/tools/registry.ts`.
-3. Add a catalog entry in `src/cli/catalog.ts` and a handler in `src/cli/run.ts`.
-4. Add CLI tests in `tests/unit/cli.test.ts`. The test checks that the CLI catalog and the web registry have the same tool ids and names in the same order.
-
-## Web app
+The repository also includes a local web app that shares the same tool logic. Every conversion is a pure TypeScript function in `src/tools/`, used by both the CLI and the web pages.
 
 - Each tool has a direct link: `#/tool/json`, `#/tool/jwt`, `#/tool/subnet`, and so on. The tool list is in `src/tools/registry.ts`.
 - The homepage has search over names, descriptions and keywords, category sections and favorites (stored locally).
@@ -273,15 +249,43 @@ Notes for the terminal:
 - The layout is responsive, keyboard accessible and respects `prefers-reduced-motion`.
 - Single-mode tools share `src/tools/TransformTool.tsx` and the declarative configs in `src/tools/transformConfigs.tsx`; custom tools have their own components.
 
+![Developer Toolbox homepage in dark theme](docs/screenshots/home-dark.png)
+
+| JSON Formatter (light) | Homepage (mobile) |
+| --- | --- |
+| ![JSON Formatter in light theme](docs/screenshots/json-formatter-light.png) | ![Homepage on a mobile viewport](docs/screenshots/home-mobile.png) |
+
+Screenshots are captured from the built web app with `scripts/capture-screenshots.mjs`.
+
+To run it locally:
+
+```bash
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite (usually `http://localhost:5173`).
+
+## Privacy
+
+- The CLI runs all conversions in the local Node.js process. It makes no network requests.
+- The web app runs all conversions in your browser. Inputs are never sent to a server or a third party.
+- There are no trackers, analytics, ads or cookies.
+- Web storage: only your theme and your list of favorite tools, kept in `localStorage` under `devtoolbox:theme` and `devtoolbox:favorites`.
+- Generated passwords, random strings, HMAC secret keys and JWT contents are not stored, logged or saved by the app. JWT decoding and HMAC signing happen locally.
+- The JWT Decoder does not verify signatures. Treat decoded claims as untrusted until your own server verifies the token.
+- The web app makes no network requests at runtime. It works offline after the page loads.
+
 ## Tech stack
 
-- React 19 + TypeScript (strict, `noUncheckedIndexedAccess`)
+- CLI: TypeScript entry in `src/cli/`, bundled by Vite into one Node ESM file (`dist-cli/dtb.js`), zero runtime dependencies
+- Plain TypeScript tools with no runtime dependencies
+- React 19 + TypeScript (strict, `noUncheckedIndexedAccess`) for the optional web app
 - Vite 8
 - Plain CSS with custom properties (no CSS framework)
 - Vitest for unit tests
 - Playwright for browser tests (Chromium)
 - ESLint (flat config) with typescript-eslint
-- CLI: TypeScript entry in `src/cli/`, bundled by Vite into one Node ESM file (`dist-cli/dtb.js`), zero runtime dependencies
 - No runtime framework for routing: the web app uses a small hash-based router
 
 React and React DOM are development dependencies because they are bundled into the web build; installing the CLI package does not install any runtime dependencies.
@@ -291,28 +295,34 @@ React and React DOM are development dependencies because they are bundled into t
 Requirements: Node.js 20 or newer (CI uses Node.js 22) and npm.
 
 ```bash
-git clone https://github.com/<your-username>/developer-toolbox.git
+git clone https://github.com/7id0o/developer-toolbox.git
 cd developer-toolbox
 npm install
-npm run dev
 ```
 
-Open the URL printed by Vite (usually `http://localhost:5173`). `npm install` runs `prepare` (`npm run build:cli`), so `dtb` is ready to try locally after install.
+`npm install` runs `prepare` (`npm run build:cli`), so `dtb` is ready to try locally after install with `npm run cli -- <args>`.
 
 | Command | Purpose |
 | --- | --- |
+| `npm run build:cli` | Build only the CLI bundle (`dist-cli/dtb.js`). |
+| `npm run cli -- <args>` | Run the built CLI through `bin/dtb.js` (for example `npm run cli -- uuid 2`). |
 | `npm run dev` | Start the Vite dev server for the web app. |
 | `npm run build` | Typecheck, build the web app into `dist/`, then build the CLI into `dist-cli/`. |
 | `npm run build:web` | Typecheck and build only the web app. |
-| `npm run build:cli` | Build only the CLI bundle (`dist-cli/dtb.js`). |
 | `npm run preview` | Serve the production web build locally. |
-| `npm run cli -- <args>` | Run the built CLI through `bin/dtb.js` (for example `npm run cli -- uuid 2`). |
 | `npm run typecheck` | Run `tsc --noEmit`. |
 | `npm run lint` | Run ESLint on the repository. |
 | `npm test` | Run Vitest unit tests. |
 | `npm run test:watch` | Run unit tests in watch mode. |
 | `npm run test:e2e` | Build, serve with `vite preview` on port 4173 and run Playwright tests. |
 | `npm run verify` | Typecheck, lint, unit tests and full build in one command. |
+
+## Adding a new tool to both surfaces
+
+1. Add pure logic in `src/tools/<name>.ts` and unit tests in `tests/unit/`.
+2. Add the UI and register it in `src/tools/registry.ts`.
+3. Add a catalog entry in `src/cli/catalog.ts` and a handler in `src/cli/run.ts`.
+4. Add CLI tests in `tests/unit/cli.test.ts`. The test checks that the CLI catalog and the web registry have the same tool ids and names in the same order.
 
 ## Testing
 
@@ -367,16 +377,6 @@ Both suites run in GitHub Actions on every push and pull request (`.github/workf
 
 Pure logic lives in `src/tools/<tool>.ts` and is separate from the React components (`src/tools/<Tool>Tool.tsx` or the shared `TransformTool`). `src/tools/registry.ts` holds the web tool list: id, name, category, keywords and component. `src/cli/catalog.ts` holds the same list for the CLI without React imports.
 
-## Privacy
-
-- The web app runs all conversions in your browser. Inputs are never sent to a server or a third party.
-- The CLI runs all conversions in the local Node.js process. It makes no network requests.
-- There are no trackers, analytics, ads or cookies.
-- Web storage: only your theme and your list of favorite tools, kept in `localStorage` under `devtoolbox:theme` and `devtoolbox:favorites`.
-- Generated passwords, random strings, HMAC secret keys and JWT contents are not stored, logged or saved by the app. JWT decoding and HMAC signing happen locally.
-- The JWT Decoder does not verify signatures. Treat decoded claims as untrusted until your own server verifies the token.
-- The web app makes no network requests at runtime. It works offline after the page loads.
-
 ## Deployment (web app)
 
 The production build is fully static. Vite uses `base: './'` (relative paths), so the app works at a domain root or under a sub-path such as `https://<user>.github.io/developer-toolbox/` without base-path changes.
@@ -394,7 +394,7 @@ Routing notes:
 - Relative asset paths mean no 404s for assets under the repository sub-path.
 - If you prefer branch-based Pages hosting, run `npm run build` and publish the `dist/` folder (for example to a `gh-pages` branch). No other changes are needed.
 
-The same `dist/` folder works on any static host (Netlify, Cloudflare Pages, Vercel, S3, nginx). The CLI is distributed separately through npm (`developer-toolbox-cli`); it is not part of the Pages site.
+The same `dist/` folder works on any static host (Netlify, Cloudflare Pages, Vercel, S3, nginx). The CLI is distributed from the repository source (`npm install -g .`); it is not published to npm.
 
 ## Limits and notes
 
@@ -434,4 +434,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The repository had no license file, so MIT was chosen: it is permissive, short and widely understood.
+MIT. See [LICENSE](LICENSE).
